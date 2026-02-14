@@ -38,12 +38,14 @@ a web API, or an AI model. One language, three layers.
     ▼
  Optimizer      Phase 6  ✅  37/37 tests
     ▼
- Backend        Phase 7  🔄  next (x86_64, ARM64, custom ISA)
+ Backend        Phase 7  ✅  9/9 tests
+    ▼
+ x86_64 Backend Phase 8  🔄  next
     ▼
  .cw / .cwc / .exe / ELF
 ```
 
-**Total: 235/235 tests passing**
+**Total: 244/244 tests passing**
 
 ---
 
@@ -60,6 +62,7 @@ python3 tests/test_semantic.py
 python3 tests/test_type_system.py
 python3 tests/test_ir.py
 python3 tests/test_optimizer.py
+python3 tests/test_backend_infra.py
 ```
 
 ---
@@ -114,7 +117,11 @@ cw-lang/
 │   ├── semantic.py       Phase 3 — symbol table, type inference, layer rules
 │   ├── type_system.py    Phase 4 — Tip hierarchy, BitHesaplama, TipKayit
 │   ├── ir.py             Phase 5 — Operand, Instr, BasicBlock, IRBuilder
-│   └── optimizer.py      Phase 6 — DCE, Constant Folding, Bit Packing
+│   ├── optimizer.py      Phase 6 — DCE, Constant Folding, Bit Packing
+│   └── backend/          Phase 7 — Backend Abstraction Layer
+│       ├── arch.py       Abstract Base Class for Architectures
+│       ├── opcode_set.py Abstract Base Class for Instruction Sets
+│       └── os_target.py  Abstract Base Class for OS Targets
 ├── examples/
 │   ├── app/              @app layer examples
 │   ├── sys/              @sys layer examples
@@ -125,10 +132,10 @@ cw-lang/
 │   ├── test_semantic.py
 │   ├── test_type_system.py
 │   ├── test_ir.py
-│   └── test_optimizer.py
+│   ├── test_optimizer.py
+│   └── test_backend_infra.py
 ├── LICENSE-CORE          CyberWorld Core License (CCL) v1.0
-├── LICENSE-SDK           CyberWorld SDK License (CSL) v1.0
-└── CW_HAFIZA_DOSYASI.md  Project memory file (Turkish)
+└── LICENSE-SDK           CyberWorld SDK License (CSL) v1.0
 ```
 
 ---
@@ -156,8 +163,9 @@ Attribution: `"Built with CyberWorld (CW) — https://cw.tr"`
 | 4 | Type System | ✅ |
 | 5 | IR | ✅ |
 | 6 | Optimizer | ✅ |
-| 7 | Backend (x86_64) | 🔄 |
-| 8 | First working binary | ⬜ |
+| 7 | Backend Infra | ✅ |
+| 8 | x86_64 Backend | 🔄 |
+| 9 | First working binary | ⬜ |
 
 ---
 
