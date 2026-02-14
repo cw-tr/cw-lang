@@ -61,9 +61,9 @@ Website: [cw.tr](https://cw.tr) | GitHub: [github.com/cw-tr](https://github.com/
 |-------|--------|--------|
 | 0 | Language Design | ✅ Complete |
 | 1 | Lexer | ✅ Complete (11/11 tests) |
-| 2 | Parser + AST | ✅ Complete |
-| 3 | Semantic Analysis | ✅ Complete |
-| 4 | Type System | 🔄 In progress |
+| 2 | Parser + AST | 🔄 In progress |
+| 3 | Semantic Analysis | ⬜ |
+| 4 | Type System | ⬜ |
 | 5 | IR | ⬜ |
 | 6 | Optimizer | ⬜ |
 | 7 | Backend (x86_64) | ⬜ |
