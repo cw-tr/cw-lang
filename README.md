@@ -1,73 +1,162 @@
-# CW Language — cw-lang
-> Part of the CyberWorld Ecosystem | cw-tr organization
+# cw-lang
+> CyberWorld (CW) Programming Language Compiler
+> Part of the [CyberWorld Ecosystem](https://cw.tr) | [cw-tr](https://github.com/cw-tr)
 
-CW is a universal programming language. The same syntax can write a bootloader,
-a web API, or an AI model. Three layers, one language.
+CW is a universal programming language. The same syntax writes a bootloader,
+a web API, or an AI model. One language, three layers.
 
 ```
-@metal  →  Direct hardware access. No runtime. 1:1 machine code.
-@sys    →  OS drivers, system calls, memory management.
+@metal  →  Direct hardware. No runtime. 1:1 machine code.
+@sys    →  OS drivers, syscalls, memory management.
 @app    →  Web, mobile, AI. Script mode. Full OOP.
+```
+
+---
+
+## Compiler Pipeline
+
+```
+.cws source
+    │
+    ▼
+ Lexer          Phase 1  ✅  44/44 tests
+    │
+    ▼
+ Parser + AST   Phase 2  ✅  43/43 tests
+    │
+    ▼
+ Semantic       Phase 3  ✅  36/36 tests
+    │            — symbol resolution, type inference, layer enforcement
+    │            — shadow reference validation, bit value tracking
+    ▼
+ Type System    Phase 4  ✅  38/38 tests
+    │            — abstract Tip base, dogrula(), boyut()
+    │            — BitHesaplama: [150] → 8 bit  (vs C's 32 bit)
+    │            — user-defined types by extending Tip
+    ▼
+ IR             Phase 5  ✅  37/37 tests
+    ▼
+ Optimizer      Phase 6  🔄  next
+    ▼
+ Backend        Phase 7  ⬜  (x86_64, ARM64, custom ISA)
+    ▼
+ .cw / .cwc / .exe / ELF
+```
+
+**Total: 198/198 tests passing**
+
+---
+
+## Quick Start
+
+```bash
+git clone https://github.com/cw-tr/cw-lang
+cd cw-lang
+
+# Run all tests
+python3 tests/test_lexer.py
+python3 tests/test_parser.py
+python3 tests/test_semantic.py
+python3 tests/test_type_system.py
+```
+
+---
+
+## Key Features
+
+**Bit-precise type system** — compiler calculates minimum bits from actual values:
+```cw
+const MAX_YAS = 150   # compiler allocates 8 bits, not 32
+var port: u16 = 0x3F8 # exact — 16 bits
+```
+
+**Shadow references** — safe, intuitive alternative to pointers:
+```cw
+var a = 5
+var b: a    # b mirrors a — reads follow a's value
+a = 10      # b == 10
+b = 20      # b becomes independent — a stays 10
+```
+
+**Layer enforcement** — one syntax, three rule sets:
+```cw
+@metal
+fn init(port: u16) {
+    outb(port, divisor{0:8})  # bit slicing — @metal only
+}
+
+@app
+class Kullanici {             # classes — @app only
+    async fn indir() { }      # async — @metal forbidden
+}
+```
+
+**User-defined types:**
+```cw
+class YasAraligi extends Sayi {
+    fn dogrula(d) { d >= 0 && d <= 150 }
+    fn boyut()    { return 8 }
+}
+```
+
+---
+
+## Project Structure
+
+```
+cw-lang/
+├── compiler/
+│   ├── lexer.py          Phase 1 — tokenizer
+│   ├── ast_nodes.py      Phase 2 — AST node definitions
+│   ├── parser.py         Phase 2 — recursive descent parser
+│   ├── semantic.py       Phase 3 — symbol table, type inference, layer rules
+│   ├── type_system.py    Phase 4 — Tip hierarchy, BitHesaplama, TipKayit
+│   └── ir.py             Phase 5 — Operand, Instr, BasicBlock, IRBuilder
+├── examples/
+│   ├── app/              @app layer examples
+│   ├── sys/              @sys layer examples
+│   └── metal/            @metal layer examples
+├── tests/
+│   ├── test_lexer.py
+│   ├── test_parser.py
+│   ├── test_semantic.py
+│   └── test_type_system.py
+├── LICENSE-CORE          CyberWorld Core License (CCL) v1.0
+├── LICENSE-SDK           CyberWorld SDK License (CSL) v1.0
+└── CW_HAFIZA_DOSYASI.md  Project memory file (Turkish)
 ```
 
 ---
 
 ## Licensing
 
-CW uses a two-tier licensing model:
+| Component | License | Summary |
+|-----------|---------|---------|
+| Compiler + Language Spec | [CCL v1.0](./LICENSE-CORE) | View & use freely, no forks |
+| SDK / Tools | [CSL v1.0](./LICENSE-SDK) | MIT-style, open contributions |
+| Your projects built with CW | **Yours entirely** | No restrictions |
 
-### Core (Compiler + Language Spec) — CCL v1.0
-The compiler and language specification are protected under the
-**CyberWorld Core License (CCL) v1.0**.
-
-| What you CAN do | What you CANNOT do |
-|-----------------|-------------------|
-| ✅ Use CW to build any software | ❌ Fork or redistribute the compiler |
-| ✅ Sell software built with CW | ❌ Modify the Core and distribute it |
-| ✅ Study the source code | ❌ Claim ownership of CW |
-| ✅ Submit contributions (PRs) | ❌ Bundle the Core in a commercial product without agreement |
-
-→ See [LICENSE-CORE](./LICENSE-CORE) for full terms.
-
-### SDK (Standard Library + Tools) — CSL v1.0
-The standard library and developer tools are open under the
-**CyberWorld SDK License (CSL v1.0)** — essentially MIT with attribution.
-
-| What you CAN do |
-|-----------------|
-| ✅ Use, modify, redistribute freely |
-| ✅ Build commercial products |
-| ✅ Fork and contribute back |
-
-→ See [LICENSE-SDK](./LICENSE-SDK) for full terms.
-
-### Your Projects — Completely Free
-Software you build *with* CW belongs entirely to you.
-License it however you want. No royalties. No restrictions.
-Just include: `"Built with CyberWorld (CW)"` somewhere visible.
+Attribution: `"Built with CyberWorld (CW) — https://cw.tr"`
 
 ---
 
-## Attribution
-
-CW was created by **Mukan Erkin TÖRÜK**.
-Website: [cw.tr](https://cw.tr) | GitHub: [github.com/cw-tr](https://github.com/cw-tr)
-
----
-
-## Status
+## Roadmap
 
 | Phase | Module | Status |
 |-------|--------|--------|
-| 0 | Language Design | ✅ Complete |
-| 1 | Lexer | ✅ Complete (11/11 tests) |
-| 2 | Parser + AST | 🔄 In progress |
-| 3 | Semantic Analysis | ⬜ |
-| 4 | Type System | ⬜ |
-| 5 | IR | ⬜ |
-| 6 | Optimizer | ⬜ |
+| 0 | Language Design | ✅ |
+| 1 | Lexer | ✅ |
+| 2 | Parser + AST | ✅ |
+| 3 | Semantic Analysis | ✅ |
+| 4 | Type System | ✅ |
+| 5 | IR | ✅ |
+| 6 | Optimizer | 🔄 |
 | 7 | Backend (x86_64) | ⬜ |
+| 8 | First working binary | ⬜ |
 
 ---
 
-*CyberWorld — Rebuilding the DNA of technology.*
+**Created by Mukan Erkin TÖRÜK**
+Website: [mukanerkin.me](https://mukanerkin.me) | GitHub: [github.com/mukanerkin](https://github.com/mukanerkin)
+
+*Rebuilding the DNA of technology.*
