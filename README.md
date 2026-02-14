@@ -36,14 +36,14 @@ a web API, or an AI model. One language, three layers.
     ▼
  IR             Phase 5  ✅  37/37 tests
     ▼
- Optimizer      Phase 6  🔄  next
+ Optimizer      Phase 6  ✅  37/37 tests
     ▼
- Backend        Phase 7  ⬜  (x86_64, ARM64, custom ISA)
+ Backend        Phase 7  🔄  next (x86_64, ARM64, custom ISA)
     ▼
  .cw / .cwc / .exe / ELF
 ```
 
-**Total: 198/198 tests passing**
+**Total: 235/235 tests passing**
 
 ---
 
@@ -58,6 +58,8 @@ python3 tests/test_lexer.py
 python3 tests/test_parser.py
 python3 tests/test_semantic.py
 python3 tests/test_type_system.py
+python3 tests/test_ir.py
+python3 tests/test_optimizer.py
 ```
 
 ---
@@ -111,7 +113,8 @@ cw-lang/
 │   ├── parser.py         Phase 2 — recursive descent parser
 │   ├── semantic.py       Phase 3 — symbol table, type inference, layer rules
 │   ├── type_system.py    Phase 4 — Tip hierarchy, BitHesaplama, TipKayit
-│   └── ir.py             Phase 5 — Operand, Instr, BasicBlock, IRBuilder
+│   ├── ir.py             Phase 5 — Operand, Instr, BasicBlock, IRBuilder
+│   └── optimizer.py      Phase 6 — DCE, Constant Folding, Bit Packing
 ├── examples/
 │   ├── app/              @app layer examples
 │   ├── sys/              @sys layer examples
@@ -120,7 +123,9 @@ cw-lang/
 │   ├── test_lexer.py
 │   ├── test_parser.py
 │   ├── test_semantic.py
-│   └── test_type_system.py
+│   ├── test_type_system.py
+│   ├── test_ir.py
+│   └── test_optimizer.py
 ├── LICENSE-CORE          CyberWorld Core License (CCL) v1.0
 ├── LICENSE-SDK           CyberWorld SDK License (CSL) v1.0
 └── CW_HAFIZA_DOSYASI.md  Project memory file (Turkish)
@@ -150,8 +155,8 @@ Attribution: `"Built with CyberWorld (CW) — https://cw.tr"`
 | 3 | Semantic Analysis | ✅ |
 | 4 | Type System | ✅ |
 | 5 | IR | ✅ |
-| 6 | Optimizer | 🔄 |
-| 7 | Backend (x86_64) | ⬜ |
+| 6 | Optimizer | ✅ |
+| 7 | Backend (x86_64) | 🔄 |
 | 8 | First working binary | ⬜ |
 
 ---
