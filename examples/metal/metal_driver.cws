@@ -1,0 +1,32 @@
+!:{
+    metal_driver.cws
+    Layer: @metal
+    Demonstrates: origin, u16/u8 precise types, bit slicing, asm
+}
+
+@metal
+origin 0x7C00
+
+!: Initialize the serial port at the given I/O base address
+fn init_serial(port: u16) {
+    outb(port + 1, 0x00)    # disable all interrupts
+    outb(port + 3, 0x80)    # enable DLAB (divisor latch)
+
+    const divisor: u16 = 0x0003
+    outb(port,     divisor{0:8})    # lower byte of divisor
+    outb(port + 1, divisor{8:8})    # upper byte of divisor
+
+    outb(port + 3, 0x03)    # 8 bits, no parity, one stop bit
+    outb(port + 4, 0x0B)    # IRQs enabled, RTS/DSR set
+}
+
+!: Write a single byte to an I/O port
+fn outb(port: u16, val: u8) {
+    asm("out dx, al", port, val)
+}
+
+fn main() {
+    const COM1: u16 = 0x3F8
+    init_serial(COM1)
+    metal.cpu.halt()
+}

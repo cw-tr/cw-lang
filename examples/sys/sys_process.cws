@@ -1,0 +1,46 @@
+!:{
+    sys_process.cws
+    Layer: @sys
+    Demonstrates: struct, trait, impl, async, try/catch
+}
+
+@sys
+
+!: Every schedulable unit must implement this trait
+trait Schedulable {
+    fn run(self) -> i32
+    fn priority(self) -> u8
+}
+
+struct Process {
+    id:       u32
+    priority: u8
+    name:     alpha
+}
+
+impl Schedulable for Process {
+    fn run(self) -> i32 {
+        sys.process.log(self.id, "running")
+        return 0
+    }
+
+    fn priority(self) -> u8 {
+        return self.priority
+    }
+}
+
+!: Spawn a new worker process with the given priority
+fn spawn_worker(priority: u8) -> i32 {
+    try {
+        let p = Process { id: 1, priority, name: "worker" }
+        return p.run()
+    } catch (err) {
+        sys.process.log(0, err.message)
+        return -1
+    }
+}
+
+fn main() {
+    let result = spawn_worker(5)
+    sys.process.exit(result)
+}

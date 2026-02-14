@@ -1,0 +1,45 @@
+!:{
+    app_classes.cws
+    Layer: @app
+    Demonstrates: class, extends, protected, operator overloading
+}
+
+@app
+
+class Shape {
+    private x: number
+    private y: number
+
+    fn new(x: number, y: number) -> Shape {
+        return Shape { x, y }
+    }
+
+    fn draw(self) {
+        # Base draw — override in subclass
+    }
+}
+
+class Circle extends Shape {
+    protected radius: number
+
+    fn new(x: number, y: number, radius: number) -> Circle {
+        return Circle { x, y, radius }
+    }
+
+    !: Returns a new Circle whose radius is the sum of both radii
+    fn +(self, other: Circle) -> Circle {
+        return Circle.new(self.x, self.y, self.radius + other.radius)
+    }
+
+    fn area(self) -> decimal {
+        const PI = 3.14159
+        return PI * self.radius * self.radius
+    }
+}
+
+###
+Script mode — no fn main() needed in @app
+###
+let c1 = Circle.new(0, 0, 5)
+let c2 = Circle.new(1, 1, 3)
+let c3 = c1 + c2

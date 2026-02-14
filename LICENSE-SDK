@@ -1,0 +1,52 @@
+# CyberWorld SDK License (CSL) v1.0
+Copyright (c) 2026 Mukan Erkin TÖRÜK
+
+---
+
+This license applies to the CyberWorld Standard Library, developer tools,
+and SDK components distributed under the `cw-tr` organization — distinct
+from the Core compiler and language specification.
+
+---
+
+## Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the "SDK"),
+to deal in the SDK without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the SDK, and to permit persons to whom the SDK is
+furnished to do so, subject to the following conditions:
+
+---
+
+## Attribution
+
+The above copyright notice and this permission notice shall be included
+in all copies or substantial portions of the SDK.
+
+Additionally, any product that incorporates or distributes the SDK must
+include one of the following notices in its documentation or metadata:
+
+> "Uses CyberWorld SDK — https://cw.tr"
+
+---
+
+## No Warranty
+
+THE SDK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SDK OR THE USE OR OTHER DEALINGS
+IN THE SDK.
+
+---
+
+## Contribution
+
+Contributions to the SDK are welcome. By submitting a contribution, you
+agree that it may be incorporated and redistributed under this license.
+
+---
+
+*CyberWorld SDK License (CSL) v1.0 — https://cw.tr*

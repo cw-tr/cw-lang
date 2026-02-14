@@ -1,0 +1,7 @@
+{
+  "name": "CW-Compiler",
+  "version": "1.0.0",
+  "description": "CyberWorld Language Compiler & Runtime",
+  "author": "Mukan Erkin TÖRÜK",
+  "dependencies": {}
+}

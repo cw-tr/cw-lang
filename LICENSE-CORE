@@ -1,0 +1,125 @@
+# CyberWorld Core License (CCL) v1.0
+Copyright (c) 2026 Mukan Erkin TÖRÜK
+
+---
+
+## Definitions
+
+- **"Core"**: The CW compiler, language specification, and all infrastructure
+  components contained in the `cw-lang` repository and any designated Core
+  repositories under the `cw-tr` organization.
+- **"SDK"**: Standard libraries, tooling, and developer utilities distributed
+  separately under the CyberWorld SDK License.
+- **"Extension"**: Any software built *using* the Core that does not modify
+  or incorporate Core source code.
+- **"Contributor"**: Any individual or entity submitting changes to the Core
+  via the official contribution process.
+- **"You"**: The individual or legal entity exercising rights under this License.
+
+---
+
+## 1. Grant of Rights
+
+Subject to the terms of this License, the copyright holder grants You a
+worldwide, non-exclusive, royalty-free license to:
+
+a) **Read and study** the Core source code for any purpose.
+b) **Use** the Core toolchain to build, compile, and distribute Extensions.
+c) **Submit contributions** to the Core via the official pull request process,
+   subject to Section 5.
+
+---
+
+## 2. Restrictions
+
+You may **not**:
+
+a) **Fork or redistribute** the Core source code, in whole or in part,
+   under any license other than this one.
+b) **Modify** the Core and distribute your modified version publicly.
+c) **Claim ownership** of the Core, the CyberWorld name, or the
+   CyberWorld Ecosystem.
+d) **Reverse engineer** the Core for the purpose of creating a competing
+   implementation of the CW language or toolchain.
+e) **Remove or alter** copyright notices, attribution statements, or
+   this License from any copy of the Core.
+
+---
+
+## 3. Commercial Use
+
+a) **Extensions are unrestricted**: Software you build *with* the Core
+   may be used, sold, sublicensed, or distributed commercially without
+   royalty or further permission, provided Section 4 is satisfied.
+b) **Core itself**: Embedding, bundling, or redistributing the Core as
+   part of a commercial product or service requires a separate written
+   agreement with the copyright holder.
+
+---
+
+## 4. Attribution
+
+Any Extension or product facilitated by the Core must include the following
+notice in its documentation, metadata, or about screen — at least one of
+these locations:
+
+> "Built with CyberWorld (CW) — https://cw.tr"
+> Created by Mukan Erkin TÖRÜK
+
+The notice must be reasonably visible and not obscured.
+
+---
+
+## 5. Contributions
+
+a) By submitting a contribution (pull request, patch, or proposal) to any
+   Core repository, You grant the copyright holder a perpetual, worldwide,
+   irrevocable, royalty-free license to use, modify, and incorporate your
+   contribution into the Core under any terms the copyright holder chooses.
+b) You represent that your contribution is your original work and does not
+   infringe third-party rights.
+c) The copyright holder retains sole discretion over accepting or rejecting
+   contributions.
+
+---
+
+## 6. No Warranty
+
+THE CORE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. IN NO EVENT SHALL
+THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY
+ARISING FROM THE USE OF THE CORE.
+
+---
+
+## 7. Termination
+
+a) This License is effective until terminated.
+b) Your rights under this License terminate automatically if You breach
+   any of its terms.
+c) Upon termination, You must cease all use and distribution of the Core
+   and destroy any copies in your possession.
+d) Sections 4, 5, 6, and 8 survive termination.
+
+---
+
+## 8. Governing Law
+
+This License shall be governed by and construed in accordance with the
+laws of the Republic of Türkiye, without regard to conflict of law
+principles. Any disputes shall be subject to the exclusive jurisdiction
+of the courts of Türkiye.
+
+---
+
+## 9. Future Versions
+
+The copyright holder reserves the right to publish revised versions of
+this License. Each version will be distinguished by a version number.
+You may choose to use the Core under any version of this License that
+has been published by the copyright holder.
+
+---
+
+*CyberWorld Core License (CCL) v1.0 — https://cw.tr*
