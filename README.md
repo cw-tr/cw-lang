@@ -38,14 +38,14 @@ a web API, or an AI model. One language, three layers.
     ▼
  Optimizer      Phase 6  ✅  37/37 tests
     ▼
- Backend        Phase 7  ✅  9/9 tests
+ Backend        Phase 7  ✅  17/17 tests
     ▼
- x86_64 Backend Phase 8  🔄  next
+ x86_64 Backend Phase 8  ✅  38/38 tests
     ▼
  .cw / .cwc / .exe / ELF
 ```
 
-**Total: 244/244 tests passing**
+**Total: 290/290 tests passing**
 
 ---
 
@@ -63,6 +63,7 @@ python3 tests/test_type_system.py
 python3 tests/test_ir.py
 python3 tests/test_optimizer.py
 python3 tests/test_backend_infra.py
+python3 tests/test_x86_64_backend.py
 ```
 
 ---
@@ -121,7 +122,12 @@ cw-lang/
 │   └── backend/          Phase 7 — Backend Abstraction Layer
 │       ├── arch.py       Abstract Base Class for Architectures
 │       ├── opcode_set.py Abstract Base Class for Instruction Sets
-│       └── os_target.py  Abstract Base Class for OS Targets
+│       ├── os_target.py  Abstract Base Class for OS Targets
+│       └── archs/        Target-specific implementations
+│           ├── x86_64.py     x86_64 logic
+│           ├── intel_isa.py  Intel ISA templates
+│           ├── targets.py    OS targets (Linux/Windows)
+│           └── reg_alloc.py  Greedy allocator
 ├── examples/
 │   ├── app/              @app layer examples
 │   ├── sys/              @sys layer examples
@@ -164,8 +170,8 @@ Attribution: `"Built with CyberWorld (CW) — https://cw.tr"`
 | 5 | IR | ✅ |
 | 6 | Optimizer | ✅ |
 | 7 | Backend Infra | ✅ |
-| 8 | x86_64 Backend | 🔄 |
-| 9 | First working binary | ⬜ |
+| 8 | x86_64 Backend | ✅ |
+| 9 | .cw platform bağımsız + .cwc | 🔄 |
 
 ---
 
