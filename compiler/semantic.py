@@ -170,6 +170,31 @@ class SemanticError(Exception):
     pass
 
 
+# ---------------------------------------------------------------------------
+# Stdlib module symbol table — Phase 14
+# 'use metal.cpu' → bu semboller scope'a eklenir
+# ---------------------------------------------------------------------------
+_STDLIB_MODULES: dict[str, list] = {
+    # metal layer
+    "metal":         [("halt","fn",CWType("void")),("cli","fn",CWType("void")),("sti","fn",CWType("void")),("nop","fn",CWType("void"))],
+    "metal.cpu":     [("halt","fn",CWType("void")),("cli","fn",CWType("void")),("sti","fn",CWType("void")),("nop","fn",CWType("void"))],
+    "metal.port":    [("outb","fn",CWType("void")),("inb","fn",CWType("number")),("outw","fn",CWType("void")),("inw","fn",CWType("number"))],
+    "metal.mem":     [("poke8","fn",CWType("void")),("peek8","fn",CWType("number")),("poke16","fn",CWType("void")),("peek16","fn",CWType("number")),("poke32","fn",CWType("void")),("peek32","fn",CWType("number"))],
+    "metal.vga":     [("vga_write","fn",CWType("void")),("vga_clear","fn",CWType("void")),("vga_print","fn",CWType("void"))],
+    # sys layer
+    "sys":           [("exit","fn",CWType("void")),("getpid","fn",CWType("number")),("write","fn",CWType("number")),("read","fn",CWType("number"))],
+    "sys.process":   [("exit","fn",CWType("void")),("getpid","fn",CWType("number")),("fork","fn",CWType("number"))],
+    "sys.file":      [("write","fn",CWType("number")),("read","fn",CWType("number")),("close","fn",CWType("number"))],
+    "sys.mem":       [("brk","fn",CWType("number"))],
+    # core layer (all)
+    "core":          [("min","fn",CWType("number")),("max","fn",CWType("number")),("abs","fn",CWType("number")),("clamp","fn",CWType("number"))],
+    "core.math":     [("min","fn",CWType("number")),("max","fn",CWType("number")),("abs","fn",CWType("number")),("clamp","fn",CWType("number"))],
+    "core.string":   [("len","fn",CWType("number")),("concat","fn",CWType("alpha")),("upper","fn",CWType("alpha")),("lower","fn",CWType("alpha")),("trim","fn",CWType("alpha")),("contains","fn",CWType("bool"))],
+    # app layer
+    "app":           [("list_new","fn",CWType("alpha")),("panic","fn",CWType("void")),("assert_eq","fn",CWType("void"))],
+    "app.collections":[("list_new","fn",CWType("alpha")),("list_push","fn",CWType("void")),("list_pop","fn",CWType("number")),("list_len","fn",CWType("number")),("list_get","fn",CWType("number"))],
+}
+
 class SemanticAnalyzer:
     """
     Walk the AST, build scopes, infer types, enforce layer rules.
@@ -236,13 +261,72 @@ class SemanticAnalyzer:
     def _register_builtins(self):
         """Register built-in functions and types in global scope."""
         builtins = [
-            ("print",   "fn", T_VOID),
-            ("println", "fn", T_VOID),
-            ("read",    "fn", T_ALPHA),
-            ("halt",    "fn", T_VOID),
-            ("asm",     "fn", T_VOID),
-            ("outb",    "fn", T_VOID),
-            ("inb",     "fn", T_NUMBER),
+            # @app stdlib
+            ("print",       "fn", T_VOID),
+            ("println",     "fn", T_VOID),
+            ("read",        "fn", T_ALPHA),
+            # @metal cpu
+            ("halt",        "fn", T_VOID),
+            ("cli",         "fn", T_VOID),
+            ("sti",         "fn", T_VOID),
+            ("nop",         "fn", T_VOID),
+            # @metal port I/O
+            ("outb",        "fn", T_VOID),
+            ("inb",         "fn", T_NUMBER),
+            ("outw",        "fn", T_VOID),
+            ("inw",         "fn", T_NUMBER),
+            ("outd",        "fn", T_VOID),
+            ("ind",         "fn", T_NUMBER),
+            # @metal memory
+            ("poke8",       "fn", T_VOID),
+            ("peek8",       "fn", T_NUMBER),
+            ("poke16",      "fn", T_VOID),
+            ("peek16",      "fn", T_NUMBER),
+            ("poke32",      "fn", T_VOID),
+            ("peek32",      "fn", T_NUMBER),
+            # @metal vga
+            ("vga_write",   "fn", T_VOID),
+            ("vga_clear",   "fn", T_VOID),
+            ("vga_print",   "fn", T_VOID),
+            # @all inline asm
+            ("asm",         "fn", T_VOID),
+            # @sys process
+            ("exit",        "fn", T_VOID),
+            ("getpid",      "fn", T_NUMBER),
+            ("fork",        "fn", T_NUMBER),
+            # @sys file I/O
+            ("write",       "fn", T_NUMBER),
+            ("read",        "fn", T_NUMBER),
+            ("close",       "fn", T_NUMBER),
+            # @sys memory
+            ("brk",         "fn", T_NUMBER),
+            ("syscall",     "fn", T_NUMBER),
+            # @core math (all layers)
+            ("min",          "fn", T_NUMBER),
+            ("max",          "fn", T_NUMBER),
+            ("abs",          "fn", T_NUMBER),
+            ("clamp",        "fn", T_NUMBER),
+            # @core type conversion
+            ("to_number",    "fn", T_NUMBER),
+            ("to_alpha",     "fn", T_ALPHA),
+            # @core string (app layer)
+            ("len",          "fn", T_NUMBER),
+            ("concat",       "fn", T_ALPHA),
+            ("slice",        "fn", T_ALPHA),
+            ("contains",     "fn", T_BOOL),
+            ("split",        "fn", T_ALPHA),
+            ("trim",         "fn", T_ALPHA),
+            ("upper",        "fn", T_ALPHA),
+            ("lower",        "fn", T_ALPHA),
+            # @app collections
+            ("list_new",     "fn", T_ALPHA),
+            ("list_push",    "fn", T_VOID),
+            ("list_pop",     "fn", T_NUMBER),
+            ("list_len",     "fn", T_NUMBER),
+            ("list_get",     "fn", T_NUMBER),
+            # @app error handling
+            ("panic",        "fn", T_VOID),
+            ("assert_eq",    "fn", T_VOID),
         ]
         for name, kind, typ in builtins:
             # Create minimal node for position
@@ -417,11 +501,26 @@ class SemanticAnalyzer:
         return T_VOID
 
     def _visit_UseDecl(self, node: UseDecl) -> CWType:
-        # Module resolution happens in Phase 5 (stdlib)
-        # For now: register the module path as a known symbol
-        parts = node.path.split(".")
-        self._define(Symbol(name=parts[0], kind="module",
+        """
+        Modül import: 'use metal.serial' gibi.
+        Modülün tüm public sembollerini mevcut scope'a ekle.
+        Phase 14: stdlib modül sistemi.
+        """
+        parts  = node.path.split(".")
+        layer  = parts[0]  # metal / sys / core / app
+        module = parts[1] if len(parts) > 1 else None
+
+        # Modülü scope'a kaydet (dot-access için: metal.halt şeklinde)
+        self._define(Symbol(name=layer, kind="module",
                             cw_type=T_UNKNOWN, node=node))
+
+        # Stdlib sembollerini direkt scope'a da ekle (unqualified kullanım)
+        stdlib_exports = _STDLIB_MODULES.get(node.path, [])
+        dummy = node
+        for sym_name, sym_kind, sym_type in stdlib_exports:
+            if not self._global.lookup_local(sym_name):
+                self._global.define(Symbol(name=sym_name, kind=sym_kind,
+                                           cw_type=sym_type, node=dummy))
         return T_VOID
 
     def _visit_FieldDecl(self, node: FieldDecl) -> CWType:

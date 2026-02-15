@@ -41,11 +41,17 @@ a web API, or an AI model. One language, three layers.
  Backend        Phase 7  ✅  17/17 tests
     ▼
  x86_64 Backend Phase 8  ✅  38/38 tests
+    │
+    ▼
+ Binary Emitter Phase 9  ✅  43/43 tests
+    │            — .cw (platform independent bit-packed)
+    │            — .cwc / .exe / ELF (assembly generation)
+    │            — CLI implementation (run, compile, check)
     ▼
  .cw / .cwc / .exe / ELF
 ```
 
-**Total: 290/290 tests passing**
+**Total: 317/317 tests passing**
 
 ---
 
@@ -55,7 +61,10 @@ a web API, or an AI model. One language, three layers.
 git clone https://github.com/cw-tr/cw-lang
 cd cw-lang
 
-# Run all tests
+# Run all verification tests
+python3 verify_all.py
+
+# Or run individual phase tests
 python3 tests/test_lexer.py
 python3 tests/test_parser.py
 python3 tests/test_semantic.py
@@ -64,11 +73,12 @@ python3 tests/test_ir.py
 python3 tests/test_optimizer.py
 python3 tests/test_backend_infra.py
 python3 tests/test_x86_64_backend.py
+python3 tests/test_binary_emitter.py
 ```
 
 ---
 
-## Key Features
+## Technical Features
 
 **Bit-precise type system** — compiler calculates minimum bits from actual values:
 ```cw
@@ -119,27 +129,21 @@ cw-lang/
 │   ├── type_system.py    Phase 4 — Tip hierarchy, BitHesaplama, TipKayit
 │   ├── ir.py             Phase 5 — Operand, Instr, BasicBlock, IRBuilder
 │   ├── optimizer.py      Phase 6 — DCE, Constant Folding, Bit Packing
+│   ├── binary_emitter.py Phase 9 — Bit-packing, .cw format logic
+│   ├── main.py           CLI Entry Point (run, compile, check)
 │   └── backend/          Phase 7 — Backend Abstraction Layer
 │       ├── arch.py       Abstract Base Class for Architectures
 │       ├── opcode_set.py Abstract Base Class for Instruction Sets
 │       ├── os_target.py  Abstract Base Class for OS Targets
 │       └── archs/        Target-specific implementations
-│           ├── x86_64.py     x86_64 logic
-│           ├── intel_isa.py  Intel ISA templates
-│           ├── targets.py    OS targets (Linux/Windows)
-│           └── reg_alloc.py  Greedy allocator
-├── examples/
-│   ├── app/              @app layer examples
-│   ├── sys/              @sys layer examples
-│   └── metal/            @metal layer examples
-├── tests/
-│   ├── test_lexer.py
-│   ├── test_parser.py
-│   ├── test_semantic.py
-│   ├── test_type_system.py
-│   ├── test_ir.py
-│   ├── test_optimizer.py
-│   └── test_backend_infra.py
+│           ├── x86_64.py      x86_64 logic
+│           ├── intel_isa.py   Intel ISA templates
+│           ├── targets.py     OS targets (Linux/Windows)
+│           ├── x86_emitter.py x86 assembly generation
+│           └── reg_alloc.py   Greedy allocator
+├── stdlib/               Core libraries (Phases 10-13)
+├── tests/                Verification suite (317+ tests)
+├── examples/             Layered code examples
 ├── LICENSE-CORE          CyberWorld Core License (CCL) v1.0
 └── LICENSE-SDK           CyberWorld SDK License (CSL) v1.0
 ```
@@ -171,7 +175,12 @@ Attribution: `"Built with CyberWorld (CW) — https://cw.tr"`
 | 6 | Optimizer | ✅ |
 | 7 | Backend Infra | ✅ |
 | 8 | x86_64 Backend | ✅ |
-| 9 | .cw platform bağımsız + .cwc | 🔄 |
+| 9 | Binary Emitter & CLI | ✅ |
+| 10 | metal stdlib | 🔄 |
+| 11 | sys stdlib | ⬜ |
+| 12 | core stdlib | ⬜ |
+| 13 | app stdlib + async | ⬜ |
+| 14 | Package Manager | ⬜ |
 
 ---
 

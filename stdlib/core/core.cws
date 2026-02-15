@@ -1,0 +1,42 @@
+!:{
+    CW Core Standard Library
+    Available in all layers (@metal, @sys, @app).
+    Pure computation — no I/O, no syscalls.
+    
+    Author: Mukan Erkin TÖRÜK / cw.tr
+}
+
+!: Math
+fn min(a: number, b: number) -> number {
+    if a < b { return a }
+    return b
+}
+
+fn max(a: number, b: number) -> number {
+    if a > b { return a }
+    return b
+}
+
+fn abs(n: number) -> number {
+    if n < 0 { return n * -1 }
+    return n
+}
+
+fn clamp(val: number, lo: number, hi: number) -> number {
+    return min(max(val, lo), hi)
+}
+
+!: Type conversion
+fn to_number(s: alpha) -> number {
+    asm("atoi_cw")
+}
+
+fn to_alpha(n: number) -> alpha {
+    asm("itoa_cw")
+}
+
+!: Boolean helpers
+fn not(b: bool) -> bool {
+    if b { return false }
+    return true
+}

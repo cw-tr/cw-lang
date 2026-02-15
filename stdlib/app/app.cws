@@ -1,0 +1,49 @@
+!:{
+    CW App Standard Library
+    High-level primitives for @app layer.
+    Includes: async/await, collections, I/O, error handling.
+    
+    Author: Mukan Erkin TÖRÜK / cw.tr
+}
+
+@app
+
+!: I/O (already in builtins: print, println, read)
+
+!: Async task primitives
+!: 'async fn' prefix creates a Task — scheduler handles execution
+!: 'await expr' suspends current task until expr resolves
+
+!: Collections — growable list
+!: (implementation in native runtime)
+fn list_new() -> alpha {
+    asm("cw_list_new")
+}
+
+fn list_push(lst: alpha, val: number) {
+    asm("cw_list_push", lst, val)
+}
+
+fn list_pop(lst: alpha) -> number {
+    asm("cw_list_pop", lst)
+}
+
+fn list_len(lst: alpha) -> number {
+    asm("cw_list_len", lst)
+}
+
+fn list_get(lst: alpha, idx: number) -> number {
+    asm("cw_list_get", lst, idx)
+}
+
+!: Error handling
+fn panic(msg: alpha) {
+    println(msg)
+    exit(1)
+}
+
+fn assert_eq(a: number, b: number, msg: alpha) {
+    if a != b {
+        panic(msg)
+    }
+}

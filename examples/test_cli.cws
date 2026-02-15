@@ -1,0 +1,7 @@
+# Test script for CW CLI
+print("Hello CW")
+
+fn main() {
+    let x = 5
+    print(x)
+}

@@ -1,0 +1,106 @@
+!:{
+    CW Metal Standard Library
+    Low-level hardware primitives for @metal layer programs.
+    
+    Every function here maps 1:1 to a single x86_64 instruction or
+    a small fixed sequence. No overhead, no abstraction tax.
+    
+    Author: Mukan Erkin TÖRÜK / cw.tr
+    License: CyberWorld Core License (CCL) v1.0
+}
+
+@metal
+
+!: CPU control — power and interrupt management
+fn halt() {
+    asm("hlt")
+}
+
+fn cli() {
+    asm("cli")
+}
+
+fn sti() {
+    asm("sti")
+}
+
+fn nop() {
+    asm("nop")
+}
+
+!: Port I/O — x86 IN/OUT instructions
+fn outb(port: u16, value: u8) {
+    asm("out dx, al", port, value)
+}
+
+fn inb(port: u16) -> u8 {
+    asm("in al, dx", port)
+}
+
+fn outw(port: u16, value: u16) {
+    asm("out dx, ax", port, value)
+}
+
+fn inw(port: u16) -> u16 {
+    asm("in ax, dx", port)
+}
+
+fn outd(port: u16, value: u32) {
+    asm("out dx, eax", port, value)
+}
+
+fn ind(port: u16) -> u32 {
+    asm("in eax, dx", port)
+}
+
+!: Memory — direct physical address access
+fn poke8(address: u64, value: u8) {
+    asm("mov [rdi], al", address, value)
+}
+
+fn peek8(address: u64) -> u8 {
+    asm("mov al, [rdi]", address)
+}
+
+fn poke16(address: u64, value: u16) {
+    asm("mov [rdi], ax", address, value)
+}
+
+fn peek16(address: u64) -> u16 {
+    asm("mov ax, [rdi]", address)
+}
+
+fn poke32(address: u64, value: u32) {
+    asm("mov [rdi], eax", address, value)
+}
+
+fn peek32(address: u64) -> u32 {
+    asm("mov eax, [rdi]", address)
+}
+
+!: VGA text mode — 80x25, address 0xB8000
+!: color byte: high nibble=background, low nibble=foreground
+!: foreground colors: 0=black 1=blue 2=green 3=cyan 4=red 7=white 15=bright white
+fn vga_write(col: u8, row: u8, char: u8, color: u8) {
+    const VGA_BASE = 0xB8000
+    let offset = (row * 80 + col) * 2
+    let cell   = char | (color << 8)
+    poke16(VGA_BASE + offset, cell)
+}
+
+fn vga_clear(color: u8) {
+    const VGA_BASE = 0xB8000
+    const CELLS    = 80 * 25
+    for i in 0..CELLS {
+        poke16(VGA_BASE + i * 2, 0x20 | (color << 8))
+    }
+}
+
+!: String output to VGA
+fn vga_print(col: u8, row: u8, text: alpha, color: u8) {
+    let i = 0
+    for ch in text {
+        vga_write(col + i, row, ch, color)
+        i = i + 1
+    }
+}

@@ -62,7 +62,8 @@ class InstructionSelector:
         
         # Prologue
         for p in self.arch.gen_prologue(ir_func):
-            parts = p.split()
+            # 'mov rbp, rsp' -> mnemonic='mov', ops=['rbp','rsp'] (strip commas)
+            parts = p.replace(',', '').split()
             x86_instrs.append(X86Instr(parts[0], parts[1:]))
 
         # Translate blocks
@@ -73,7 +74,7 @@ class InstructionSelector:
 
         # Epilogue
         for e in self.arch.gen_epilogue(ir_func):
-            parts = e.split()
+            parts = e.replace(',', '').split()
             x86_instrs.append(X86Instr(parts[0], parts[1:]))
 
         return x86_instrs
@@ -180,22 +181,129 @@ class InstructionSelector:
             res.append(X86Instr("mov", [f"[{self._reg(instr.ptr)}]", self._reg(instr.value)]))
 
         elif isinstance(instr, Call):
-            # Calling Conventions:
-            # Linux (SysV): RDI, RSI, RDX, RCX, R8, R9
-            # Win64: RCX, RDX, R8, R9
-            is_win = "windows" in str(getattr(self.target, "name", "")).lower()
-            regs = ["rcx", "rdx", "r8", "r9"] if is_win else ["rdi", "rsi", "rdx", "rcx", "r8", "r9"]
-            
-            # Map args to registers
-            for i, arg in enumerate(instr.args):
-                if i < len(regs):
-                    res.append(X86Instr("mov", [regs[i], self._reg(arg)]))
-                else:
-                    res.append(X86Instr("push", [self._reg(arg)], "arg on stack"))
-            
-            res.append(X86Instr("call", [instr.fn_name]))
-            # Clean up stack if needed (not strictly required for x64 because of caller-cleanup usually)
-            # Actually, Win64 needs shadow space but we'll keep it simple.
-            res.append(X86Instr("mov", [self._reg(instr.dest), "rax"]))
+            # Metal stdlib intrinsics — emit inline, no CALL instruction
+            metal_result = self._emit_metal_intrinsic(instr)
+            if metal_result is not None:
+                res.extend(metal_result)
+            else:
+                # Regular function call — System V AMD64 ABI (Linux) or Win64
+                is_win = "windows" in str(getattr(self.target, "name", "")).lower()
+                regs = ["rcx", "rdx", "r8", "r9"] if is_win else ["rdi", "rsi", "rdx", "rcx", "r8", "r9"]
+                for i, arg in enumerate(instr.args):
+                    if i < len(regs):
+                        res.append(X86Instr("mov", [regs[i], self._reg(arg)]))
+                    else:
+                        res.append(X86Instr("push", [self._reg(arg)], "arg on stack"))
+                res.append(X86Instr("call", [instr.fn_name]))
+                if instr.dest:
+                    res.append(X86Instr("mov", [self._reg(instr.dest), "rax"]))
+
+        return res
+
+    def _emit_metal_intrinsic(self, instr) -> 'list | None':
+        """
+        Translate metal stdlib calls to inline x86_64 instructions.
+        Returns list of X86Instr if handled, None if regular call.
+        """
+        fn = instr.fn_name
+        args = instr.args
+
+        def arg(i): return self._reg(args[i]) if i < len(args) else "0"
+
+        # CPU control
+        if fn == "halt":   return [X86Instr("hlt", [])]
+        if fn == "cli":    return [X86Instr("cli", [])]
+        if fn == "sti":    return [X86Instr("sti", [])]
+        if fn == "nop":    return [X86Instr("nop", [])]
+
+        # Port I/O — out: port→DX, value→AL/AX/EAX
+        if fn == "outb":   return [X86Instr("mov", ["dx", arg(0)]),
+                                    X86Instr("mov", ["al", arg(1)]),
+                                    X86Instr("out", ["dx", "al"])]
+        if fn == "outw":   return [X86Instr("mov", ["dx", arg(0)]),
+                                    X86Instr("mov", ["ax", arg(1)]),
+                                    X86Instr("out", ["dx", "ax"])]
+        if fn == "outd":   return [X86Instr("mov", ["dx", arg(0)]),
+                                    X86Instr("mov", ["eax", arg(1)]),
+                                    X86Instr("out", ["dx", "eax"])]
+
+        # Port I/O — in: port→DX, result in AL/AX/EAX
+        if fn == "inb":    return [X86Instr("mov", ["dx", arg(0)]),
+                                    X86Instr("in",  ["al", "dx"])]
+        if fn == "inw":    return [X86Instr("mov", ["dx", arg(0)]),
+                                    X86Instr("in",  ["ax", "dx"])]
+        if fn == "ind":    return [X86Instr("mov", ["dx", arg(0)]),
+                                    X86Instr("in",  ["eax", "dx"])]
+
+        # Memory — poke: address→RDI, value→AL/AX/EAX
+        if fn == "poke8":  return [X86Instr("mov", ["rdi", arg(0)]),
+                                    X86Instr("mov", ["al",  arg(1)]),
+                                    X86Instr("mov", ["[rdi]", "al"])]
+        if fn == "poke16": return [X86Instr("mov", ["rdi", arg(0)]),
+                                    X86Instr("mov", ["ax",  arg(1)]),
+                                    X86Instr("mov", ["word [rdi]", "ax"])]
+        if fn == "poke32": return [X86Instr("mov", ["rdi", arg(0)]),
+                                    X86Instr("mov", ["eax", arg(1)]),
+                                    X86Instr("mov", ["dword [rdi]", "eax"])]
+
+        # Memory — peek: address→RDI, result in AL/AX/EAX
+        if fn == "peek8":  return [X86Instr("mov", ["rdi", arg(0)]),
+                                    X86Instr("mov", ["al", "[rdi]"])]
+        if fn == "peek16": return [X86Instr("mov", ["rdi", arg(0)]),
+                                    X86Instr("mov", ["ax", "word [rdi]"])]
+        if fn == "peek32": return [X86Instr("mov", ["rdi", arg(0)]),
+                                    X86Instr("mov", ["eax", "dword [rdi]"])]
+
+        # ── @sys syscall intrinsics ─────────────────────────────────────
+        # Linux x86_64 syscall ABI: rax=nr, rdi/rsi/rdx/r10/r8/r9=args
+        SYS = {"exit":60, "getpid":39, "fork":57, "execve":59,
+               "write":1, "read":0, "close":3, "brk":12}
+
+        if fn == "syscall" and args:
+            # syscall(number, a1, a2, a3) — raw
+            res = []
+            res.append(X86Instr("mov", ["rax", self._reg(args[0])], "syscall nr"))
+            arg_regs = ["rdi","rsi","rdx","r10","r8","r9"]
+            for i, a in enumerate(args[1:]):
+                if i < len(arg_regs):
+                    res.append(X86Instr("mov", [arg_regs[i], self._reg(a)]))
+            res.append(X86Instr("syscall", []))
+            return res
+
+        if fn in SYS:
+            res = []
+            res.append(X86Instr("mov", ["rax", str(SYS[fn])], f"syscall {fn}"))
+            arg_regs = ["rdi","rsi","rdx","r10","r8","r9"]
+            for i, a in enumerate(args):
+                if i < len(arg_regs):
+                    res.append(X86Instr("mov", [arg_regs[i], self._reg(a)]))
+            res.append(X86Instr("syscall", []))
+            return res
+
+        # ── @core math intrinsics ────────────────────────────────────
+        # min(a,b): cmp a,b; cmovl result,a else b
+        if fn == "min" and len(args) >= 2:
+            a, b = self._reg(args[0]), self._reg(args[1])
+            d    = self._reg(instr.dest) if instr.dest else "rax"
+            return [X86Instr("mov",  [d, a]),
+                    X86Instr("cmp",  [d, b]),
+                    X86Instr("cmovg",[d, b])]   # if d>b: d=b
+
+        if fn == "max" and len(args) >= 2:
+            a, b = self._reg(args[0]), self._reg(args[1])
+            d    = self._reg(instr.dest) if instr.dest else "rax"
+            return [X86Instr("mov",  [d, a]),
+                    X86Instr("cmp",  [d, b]),
+                    X86Instr("cmovl",[d, b])]   # if d<b: d=b
+
+        if fn == "abs" and len(args) >= 1:
+            a = self._reg(args[0])
+            d = self._reg(instr.dest) if instr.dest else "rax"
+            return [X86Instr("mov", [d, a]),
+                    X86Instr("neg", [d]),
+                    X86Instr("cmovs",["rax", d], "restore if was positive"),
+                    X86Instr("cmovns",[d, a])]
+
+        return None   # Not an intrinsic — use regular call
 
         return res
