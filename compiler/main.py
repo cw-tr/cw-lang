@@ -20,6 +20,7 @@ from compiler.semantic   import SemanticAnalyzer
 from compiler.ir         import IRBuilder
 from compiler.optimizer  import Optimizer
 from compiler.profile    import CompilerProfile, PRESETS
+from compiler.backend.elf_emitter import ELFEmitter, build_elf64
 from compiler.intelligence.brain import CWBrain
 from compiler.binary_emitter import CWEmitter, CWReader
 from compiler.backend.archs.x86_64 import X86_64Arch
@@ -70,6 +71,19 @@ def cmd_check(source: str, profile: CompilerProfile):
 
 def cmd_compile(source: str, output: str, profile: CompilerProfile):
     ir = _compile_to_ir(source, profile)
+
+    # .elf / native ELF64 binary — NASM gerektirmez
+    if output.endswith(".elf") or output.endswith("") and not output.endswith(".cw"):
+        if output.endswith(".elf"):
+            emitter = ELFEmitter()
+            data    = emitter.emit(ir)
+            with open(output, "wb") as f:
+                f.write(data)
+            import os; os.chmod(output, 0o755)
+            print(f"✅  {output}  [ELF64, {len(data)} bytes, executable]")
+            if not profile.is_default:
+                print(f"   Profile: {profile.source}")
+            return
 
     # .cw — CW native binary (CW_BINARY_SPEC v1.0)
     if output.endswith(".cw"):

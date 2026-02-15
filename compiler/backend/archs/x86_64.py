@@ -85,8 +85,11 @@ class X86_64Arch(Arch):
         ]
 
     def emit_assembly(self, ir_module: IRModule) -> str:
-        # Default target for emission if none provided
-        emitter = X86_64Emitter(self, self.target)
-        
-        func_instrs = self.select_instructions(ir_module)
-        return emitter.emit(func_instrs)
+        emitter  = X86_64Emitter(self, self.target)
+        selector = InstructionSelector(self, self.target)
+        results  = {}
+        for fn in ir_module.functions:
+            results[fn.name] = selector.select(fn)
+        # String pool'u emitter'a aktar
+        emitter._shared_pool = selector.string_pool
+        return emitter.emit(results)

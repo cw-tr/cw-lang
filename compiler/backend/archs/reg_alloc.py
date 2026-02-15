@@ -87,8 +87,27 @@ class GreedyRegisterAllocator:
             return operand.name   # @name — linker resolves
 
         if operand.kind == OpKind.PARAM:
-            # params are already in arg registers at fn entry
-            return operand.name.lstrip("%")
+            # sysv ABI: ilk 6 parametre rdi/rsi/rdx/rcx/r8/r9
+            param_regs = ["rdi", "rsi", "rdx", "rcx", "r8", "r9"]
+            pname = operand.name.lstrip("%")
+            # param_order mapping'den bak, varsa döndür
+            if pname in self.mapping:
+                return self.mapping[pname]
+            # Mapping'de yoksa param sıralamasından tahmin et
+            param_keys = [k for k in self.mapping if not k.startswith("%")]
+            idx = len([k for k in self.mapping if k == pname])
+            # Doğrudan parametre adını mapping'de ara
+            param_idx = list(self.mapping.keys()).index(pname) if pname in self.mapping else -1
+            # Fallback: rdi/rsi sırasıyla (basit tahmin)
+            if pname not in self.mapping:
+                # İlk karşılaşmada otomatik ABI reg ata
+                used_param_regs = [v for v in self.mapping.values() 
+                                   if v in param_regs]
+                for reg in param_regs:
+                    if reg not in used_param_regs:
+                        self.mapping[pname] = reg
+                        return reg
+            return self.mapping.get(pname, "rdi")
 
         # TEMP — check mapping first, then spill slot
         name = operand.name
