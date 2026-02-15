@@ -10,8 +10,16 @@ class X86_64Arch(Arch):
     x86_64 Architecture Implementation.
     Uses Intel syntax and standard x64 register set.
     """
-    def __init__(self, target: Any = None):
+    def __init__(self, target: Any = None, profile=None):
         super().__init__()
+        self.profile = profile   # CompilerProfile — None = CW varsayılanı
+        # Profile'dan hedef belirle
+        if profile is not None and target is None:
+            from compiler.profile import BinaryFormat
+            if profile.target.os == "windows":
+                from compiler.backend.targets.windows_x64 import WindowsX64
+                target = WindowsX64()
+            # diğer hedefler ilerleyen fazlarda
         self.target = target or LinuxX64()
 
     @property

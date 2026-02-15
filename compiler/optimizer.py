@@ -543,11 +543,40 @@ class Optimizer:
             ShadowOptimization, BitPacking],
     }
 
-    def __init__(self, level: int = 3):
+    def __init__(self, level: int = 3, profile=None):
+        """
+        profile: CompilerProfile (opsiyonel)
+        profile verilirse level profile.optimizer'dan çıkarılır.
+        """
+        if profile is not None:
+            from compiler.profile import OptLevel
+            level_map = {
+                OptLevel.NONE:  0,
+                OptLevel.DEBUG: 0,
+                OptLevel.SIZE:  2,
+                OptLevel.FULL:  3,
+                OptLevel.SPEED: 3,
+            }
+            level = level_map.get(profile.optimizer.level, 3)
+            # Profile'daki geçit bayraklarını da uygula
+            self._profile = profile
+        else:
+            self._profile = None
         self.level = max(0, min(level, 3))
-        self.passes: List[OptimizationPass] = [
-            P() for P in self._levels[self.level]
-        ]
+        # Profil varsa geçitleri bayraklara göre filtrele
+        if self._profile:
+            base_passes = list(self._levels[self.level])
+            if not self._profile.optimizer.constant_folding:
+                base_passes = [p for p in base_passes if p.__name__ != "ConstantFolding"]
+            if not self._profile.optimizer.dead_code_elim:
+                base_passes = [p for p in base_passes if p.__name__ != "DeadCodeElimination"]
+            if not self._profile.optimizer.bit_packing:
+                base_passes = [p for p in base_passes if p.__name__ != "BitPacking"]
+            self.passes: List[OptimizationPass] = [P() for P in base_passes]
+        else:
+            self.passes: List[OptimizationPass] = [
+                P() for P in self._levels[self.level]
+            ]
         self.stats: Dict[str, int] = {}  # pass_name → changes made
 
     def optimize(self, module: IRModule) -> IRModule:
